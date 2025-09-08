@@ -16,5 +16,8 @@
   "bugs": {
     "url": "https://github.com/aditya-rbj/Learning-Node-Js/issues"
   },
-  "homepage": "https://github.com/aditya-rbj/Learning-Node-Js#readme"
+  "homepage": "https://github.com/aditya-rbj/Learning-Node-Js#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
 }
