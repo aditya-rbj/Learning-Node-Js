@@ -1,16 +1,15 @@
-const http = require("http");
-const fs = require("fs");
+const express = require("express");
 
-const myServer = http.createServer((req, res) => {
-  const log = `${Date.now()} : This is the log logged.\n`;
+const app = express();
 
-  fs.appendFile("log.txt", log, (err, data) => {
-    if (err) throw err;
-    console.log("File created successfully");
-  });
-
-  console.log("A request has been hit on the server");
-  res.end("Hello from server");
+app.get("/", (req, res) => {
+  res.json({ message: "Every thing is ok" });
 });
 
-myServer.listen(8000, () => console.log("Server has started"));
+app.get("/about", (req, res) => {
+  res.send("This is about page " + req.query.name);
+});
+
+app.listen(8000, () => {
+  console.log("server started");
+});
