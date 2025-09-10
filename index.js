@@ -9,6 +9,22 @@ const Port = 8000; // Define server port
 // Middleware to parse application/x-www-form-urlencoded form data
 app.use(express.urlencoded({ extended: true }));
 
+app.use((req, res, next) => {
+  console.log("hello from middleware 1");
+  next();
+});
+
+app.use((req, res, next) => {
+  console.log("hello from middleware 2");
+  req.name = "Aditya";
+  next();
+});
+
+app.use((req, res, next) => {
+  console.log("hello from middleware 3", req.name);
+  next();
+});
+
 // ✅ Root route
 app.get("/", (req, res) => {
   res.send("Home Page !");
