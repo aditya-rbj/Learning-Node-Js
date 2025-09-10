@@ -1,16 +1,77 @@
-const http = require("http");
-const fs = require("fs");
+// Import required modules
+const express = require("express"); // Web framework
+const user = require("./MOCK_DATA.json"); // Static mock user data (JSON file)
+const fs = require("fs"); // File system module for reading/writing files
 
-const myServer = http.createServer((req, res) => {
-  const log = `${Date.now()} : This is the log logged.\n`;
+const app = express(); // Create express app instance
+const Port = 8000; // Define server port
 
-  fs.appendFile("log.txt", log, (err, data) => {
-    if (err) throw err;
-    console.log("File created successfully");
-  });
+// Middleware to parse application/x-www-form-urlencoded form data
+app.use(express.urlencoded({ extended: true }));
 
-  console.log("A request has been hit on the server");
-  res.end("Hello from server");
+// ✅ Root route
+app.get("/", (req, res) => {
+  res.send("Home Page !");
 });
 
-myServer.listen(8000, () => console.log("Server has started"));
+// ✅ Get all users as JSON
+app.get("/user", (req, res) => {
+  res.json(user); // Send the entire user array as JSON
+});
+
+// ✅ Get users as an HTML list
+app.get("/userlist", (req, res) => {
+  const data = `
+    <ul>
+      ${user
+        .map((item) => {
+          return `<li>${item.first_name} ${item.last_name}</li>`;
+        })
+        .join("")}
+    </ul>
+  `;
+  res.send(data); // Send generated HTML as response
+});
+
+// ✅ Get a specific user by ID using URL parameter
+app.get("/user/:id", (req, res) => {
+  const userId = Number(req.params.id); // Get ID from URL and convert to number
+  const data = user.find((item) => item.id === userId); // Find user by ID
+
+  if (data) {
+    res.json(data); // If user found, send it
+    return;
+  }
+
+  // If no user found
+  res.json({ res: `No User Found for id ${userId}` });
+  return;
+});
+
+// ✅ POST route to add a new user
+app.post("/user", (req, res) => {
+  const data = req.body; // Extract form data from request body
+  console.log("body", data); // Log received data
+
+  // Clone existing users and add new user with next ID
+  const userData = [...user];
+  userData.push({ ...data, id: userData.length + 1 });
+
+  // Overwrite the MOCK_DATA.json file with the new array
+  fs.writeFile("MOCK_DATA.json", JSON.stringify(userData, null, 2), (err) => {
+    if (err) {
+      // Handle write error
+      res.json({ error: "Something went wrong" });
+      return;
+    }
+
+    // Respond with success
+    res.json({ data: "Data created successfully." });
+    return;
+  });
+});
+
+// ✅ Start the server
+app.listen(Port, () => {
+  console.log("server has started");
+});
